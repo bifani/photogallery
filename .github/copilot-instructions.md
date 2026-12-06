@@ -21,6 +21,9 @@
 ## Implementation and validation
 
 - Use uv to install prek (`uv tool install prek==0.5.4`), run `prek install` once per clone, and run `prek run --all-files` before committing. Do not install the legacy pre-commit package.
+- Use Python 3.12 and `uv sync --locked` for project tooling. Run `uvx --python 3.12 pytest@8.4.2 -q` for regression tests until pytest is included in the project lockfile.
+- Run Ruff lint and formatting through prek before opening a PR. Add regression tests for changes to build scripts; use temporary fixtures rather than original media.
+- Preserve the source-hash cache invalidation logic and test changed, added, and removed media when modifying caching.
 - Keep gallery media excluded from generic formatting hooks; review and stage any hook fixes before committing.
 
 - Inspect existing files and conventions before editing. Prefer minimal, maintainable changes and avoid unnecessary dependencies.
@@ -33,6 +36,7 @@
 
 ## Media, privacy, and performance
 
+- Keep photo download controls disabled while preserving thumbnail enlargement. This is a UI restriction, not access control.
 - Treat all committed media as publicly accessible. Check for sensitive EXIF/GPS metadata when adding or processing media.
 - Do not delete, rename, recompress, or otherwise modify existing original media without explicit approval.
 - Avoid committing duplicate media, generated thumbnails, secrets, credentials, or personal metadata.
