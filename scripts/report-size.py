@@ -7,7 +7,11 @@ for root in (Path("gallery"), Path("build_output")):
     for file in root.rglob("*"):
         if file.is_file():
             relative = file.relative_to(root)
-            category = "/".join(relative.parts[:2]) if root.name == "build_output" and relative.parts[0] == "media" else root.name
+            category = (
+                "/".join(relative.parts[:2])
+                if root.name == "build_output" and relative.parts[0] == "media"
+                else root.name
+            )
             key = (category, file.suffix.lower() or "(none)")
             sizes[key] += file.stat().st_size
             counts[key] += 1
