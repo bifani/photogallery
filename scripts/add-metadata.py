@@ -10,6 +10,7 @@ BASE = "https://bifani.github.io/photogallery/"
 SITE = "Simone Bifani | Photo Gallery"
 ROOT = Path("build_output")
 
+
 class PreviewImages(HTMLParser):
     def __init__(self):
         super().__init__()
