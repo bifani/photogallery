@@ -107,6 +107,12 @@ jobs:
             test ! -e "$dir/removed.jpg"
             cmp "$dir/changed.jpg" "$dir/added.jpg"
           done
+      - name: Validate SEO files
+        run: |
+          test -s build_output/sitemap.xml
+          test -s build_output/robots.txt
+          grep -F 'https://bifani.github.io/photogallery/sitemap.xml' build_output/robots.txt
+          uv run --locked python -c 'import xml.etree.ElementTree as ET; root = ET.parse("build_output/sitemap.xml").getroot(); urls = [e.text for e in root.findall(".//{*}url/{*}loc")]; assert urls and all(u.startswith("https://bifani.github.io/photogallery/") for u in urls); print(f"Validated {len(urls)} sitemap URLs")'
       - name: Prepare public site
         run: |
           mkdir -p public_site
