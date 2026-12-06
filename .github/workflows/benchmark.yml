@@ -1,0 +1,58 @@
+name: Incremental gallery benchmark
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/benchmark.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - name: Benchmark full gallery in temporary workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'sudo rm -rf "$tmp"' EXIT
+          cp -a gallery "$tmp/gallery"
+          jq 'del(.["theme-style"]) | .input = "./gallery" | .output = "./build_output"' config.json > "$tmp/config.json"
+          image=thumbsupgallery/thumbsup@sha256:28515408d131016dcd3936c92e32721cc19ab5e883543fa35f078632778237ce
+          docker pull "$image"
+          printf '| Scenario | Invalidation (s) | Build (s) |\n|---|---:|---:|\n' >> "$GITHUB_STEP_SUMMARY"
+          build() {
+            local scenario="$1" invalidate="$2" start elapsed invalidation=0
+            if [[ "$invalidate" == yes ]]; then
+              start=$SECONDS
+              uv run --locked python scripts/invalidate-cache.py "$tmp/gallery" "$tmp/build_output"
+              invalidation=$((SECONDS-start))
+            fi
+            start=$SECONDS
+            docker run --rm -v "$tmp:/work" "$image" /bin/sh -c "cd /work && thumbsup --config config.json"
+            elapsed=$((SECONDS-start))
+            sudo chown -R "$(id -u):$(id -g)" "$tmp/build_output"
+            uv run --locked python scripts/invalidate-cache.py "$tmp/gallery" "$tmp/build_output" --record
+            printf '| %s | %s | %s |\n' "$scenario" "$invalidation" "$elapsed" >> "$GITHUB_STEP_SUMMARY"
+          }
+          mapfile -d '' -t photos < <(find "$tmp/gallery" -type f -iname '*.jpg' -print0)
+          build Cold no
+          build Warm no
+          mkdir "$tmp/gallery/Benchmark"
+          cp "${photos[0]}" "$tmp/gallery/Benchmark/added.jpg"
+          build Added yes
+          cp "${photos[1]}" "$tmp/gallery/Benchmark/added.jpg"
+          removed="${photos[0]#"$tmp/gallery/"}"
+          rm "${photos[0]}"
+          build Changed-and-removed yes
+          for size in large small thumbs; do
+            test -s "$tmp/build_output/media/$size/Benchmark/added.jpg"
+            test ! -e "$tmp/build_output/media/$size/$removed"
+          done
