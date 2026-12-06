@@ -1,0 +1,31 @@
+name: Gallery audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Repository size
+        run: |
+          git count-objects -vH
+          du -sh gallery
+          git ls-files gallery | wc -l
+      - name: Install metadata inspection tool
+        run: sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl
+      - name: Count files with GPS metadata without exposing coordinates
+        run: |
+          set -o pipefail
+          exiftool -r -q -q -json -GPSLatitude -GPSLongitude -GPSCoordinates gallery | python3 -c 'import json,sys; rows=json.load(sys.stdin); print("Media inspected:",len(rows)); print("Media with GPS metadata:",sum(any(k in row for k in ("GPSLatitude","GPSLongitude","GPSCoordinates")) for row in rows))'
+      - name: Resolve Thumbsup image digest
+        run: |
+          docker pull thumbsupgallery/thumbsup
+          docker image inspect --format '{{json .RepoDigests}}' thumbsupgallery/thumbsup
