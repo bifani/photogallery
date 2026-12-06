@@ -20,6 +20,9 @@
 
 ## Implementation and validation
 
+- Use uv to install prek (`uv tool install prek==0.5.4`), run `prek install` once per clone, and run `prek run --all-files` before committing. Do not install the legacy pre-commit package.
+- Keep gallery media excluded from generic formatting hooks; review and stage any hook fixes before committing.
+
 - Inspect existing files and conventions before editing. Prefer minimal, maintainable changes and avoid unnecessary dependencies.
 - Keep generated output and temporary files out of source commits.
 - Preserve valid JSON and YAML; use strict JSON without comments for Thumbsup configuration.
