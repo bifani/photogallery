@@ -35,6 +35,15 @@ jobs:
         with:
           path: build_output
           key: gallery-v1-${{ runner.os }}-28515408-${{ hashFiles('config.json') }}-${{ hashFiles('gallery/**') }}
+          restore-keys: |
+            gallery-v1-${{ runner.os }}-28515408-${{ hashFiles('config.json') }}-
+      - name: Reset non-exact cache metadata
+        if: steps.gallery-cache.outputs.cache-hit != 'true'
+        run: |
+          # Force Thumbsup to re-index changed source media rather than trust stale metadata.
+          if [ -d build_output ]; then
+            find build_output -maxdepth 1 -type f -name '*.db' -delete
+          fi
       - name: Set current copyright year
         run: |
           jq --arg year "$(date -u +%Y)" '.footer = ("© Simone Bifani " + $year)' config.json > config.build.json
