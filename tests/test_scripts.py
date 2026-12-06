@@ -41,10 +41,8 @@ def test_disable_download_preserves_preview(tmp_path):
     output = tmp_path / "build_output"
     output.mkdir()
     page = output / "index.html"
-    url = (
-        "https:/raw.githubusercontent.com/"
-        "bifani/photogallery/master/gallery/photo.jpg"
-    )
+    prefix = "https:/raw.githubusercontent.com/"
+    url = prefix + "bifani/photogallery/master/gallery/photo.jpg"
     page.write_text(
         f'<li data-src="media/large/photo.jpg" data-download-url="{url}">'
         f'<a href="{url}"><img src="media/thumbs/photo.jpg"></a></li>'
