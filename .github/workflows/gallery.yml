@@ -47,6 +47,11 @@ jobs:
           key: gallery-v1-${{ runner.os }}-28515408-${{ hashFiles('config.json') }}-${{ hashFiles('gallery/**') }}
           restore-keys: |
             gallery-v1-${{ runner.os }}-28515408-${{ hashFiles('config.json') }}-
+      - name: Report cache status
+        env:
+          CACHE_HIT: ${{ steps.gallery-cache.outputs.cache-hit }}
+        run: |
+          echo "Gallery cache exact hit: ${CACHE_HIT:-false}" >> "$GITHUB_STEP_SUMMARY"
       - name: Invalidate changed cached media
         if: steps.gallery-cache.outputs.cache-hit != 'true'
         run: |
@@ -55,7 +60,10 @@ jobs:
         run: |
           jq --arg year "$(date -u +%Y)" '.footer = ("© Simone Bifani " + $year)' config.json > config.build.json
       - name: Build gallery
-        run: time docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup@sha256:28515408d131016dcd3936c92e32721cc19ab5e883543fa35f078632778237ce /bin/sh -c "cd /work/ && thumbsup --config config.build.json"
+        run: |
+          start="$(date +%s)"
+          time docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup@sha256:28515408d131016dcd3936c92e32721cc19ab5e883543fa35f078632778237ce /bin/sh -c "cd /work/ && thumbsup --config config.build.json"
+          echo "Gallery build duration: $(($(date +%s) - start)) seconds" >> "$GITHUB_STEP_SUMMARY"
       - name: Restore runner ownership of generated files
         run: sudo chown -R "$(id -u):$(id -g)" build_output
       - name: Record source hashes
