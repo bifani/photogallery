@@ -15,17 +15,18 @@ A personal static photography and video gallery, generated with [Thumbsup](https
 
 ## Local build
 
-Install Docker and run from the repository root:
+Install Docker and jq, then run from the repository root:
 
 ```sh
-docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup /bin/sh -c "cd /work && thumbsup --config config.json"
+jq --arg year "$(date -u +%Y)" '.footer = ("© Simone Bifani " + $year)' config.json > config.build.json
+docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup@sha256:28515408d131016dcd3936c92e32721cc19ab5e883543fa35f078632778237ce /bin/sh -c "cd /work && thumbsup --config config.build.json"
 ```
 
 Open the generated `build_output/index.html` or serve the output with a local static HTTP server.
 
 ## Publishing
 
-GitHub Actions builds and validates pull requests. Pushes to `master` build and publish the site using the official GitHub Pages artifact deployment actions. The Pages source must be set to GitHub Actions in repository settings.
+GitHub Actions builds and validates pull requests. Pushes to `master` affecting gallery media, configuration, CSS or the publishing workflow build and publish the site using the official GitHub Pages artifact deployment actions. Manual dispatch and an annual January 1 rebuild are also supported. The Pages source must be set to GitHub Actions in repository settings.
 
 Use dedicated branches and pull requests for all changes. Review CI results before merging.
 
