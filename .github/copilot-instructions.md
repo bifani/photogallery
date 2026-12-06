@@ -21,7 +21,7 @@
 ## Implementation and validation
 
 - Use uv to install prek (`uv tool install prek==0.5.4`), run `prek install` once per clone, and run `prek run --all-files` before committing. Do not install the legacy pre-commit package.
-- Use Python 3.12 and `uv sync --locked` for project tooling. Run `uvx --python 3.12 pytest@8.4.2 -q` for regression tests until pytest is included in the project lockfile.
+- Use Python 3.12 and `uv sync --locked` for project tooling. Run `uv run --locked pytest -q` for regression tests.
 - Run Ruff lint and formatting through prek before opening a PR. Add regression tests for changes to build scripts; use temporary fixtures rather than original media.
 - Preserve the source-hash cache invalidation logic and test changed, added, and removed media when modifying caching.
 - Keep gallery media excluded from generic formatting hooks; review and stage any hook fixes before committing.

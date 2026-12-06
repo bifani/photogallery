@@ -23,7 +23,9 @@ jobs:
           cache-dependency-glob: |
             uv.lock
             prek.toml
+      - name: Sync locked dependencies
+        run: uv sync --locked
       - name: Run prek
         run: uvx prek@0.5.4 run --all-files
       - name: Run Python tests
-        run: uvx --python 3.12 pytest@8.4.2 -q
+        run: uv run --locked pytest -q
