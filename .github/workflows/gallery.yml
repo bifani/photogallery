@@ -29,11 +29,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Restore gallery build cache
+        id: gallery-cache
+        uses: actions/cache@v4
+        with:
+          path: build_output
+          key: gallery-v1-${{ runner.os }}-28515408-${{ hashFiles('config.json') }}-${{ hashFiles('gallery/**') }}
       - name: Set current copyright year
         run: |
           jq --arg year "$(date -u +%Y)" '.footer = ("© Simone Bifani " + $year)' config.json > config.build.json
       - name: Build gallery
-        run: docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup@sha256:28515408d131016dcd3936c92e32721cc19ab5e883543fa35f078632778237ce /bin/sh -c "cd /work/ && thumbsup --config config.build.json"
+        run: time docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup@sha256:28515408d131016dcd3936c92e32721cc19ab5e883543fa35f078632778237ce /bin/sh -c "cd /work/ && thumbsup --config config.build.json"
       - name: Validate gallery
         run: test -s build_output/index.html
       - name: Report generated site size
