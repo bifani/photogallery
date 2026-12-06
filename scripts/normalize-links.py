@@ -1,25 +1,31 @@
+"""Remove original download links while preserving gallery previews."""
+
 from pathlib import Path
-from html import unescape
-from urllib.parse import unquote
 import re
 
-prefix = "https://raw.githubusercontent.com/bifani/photogallery/master/gallery/"
-malformed = prefix.replace("https://", "https:/")
+prefix = r"https:/+raw\.githubusercontent\.com/bifani/photogallery/master/gallery/"
 output = Path("build_output")
-expected = {p.relative_to("gallery").as_posix() for p in Path("gallery").rglob("*") if p.is_file() and p.suffix.lower() == ".jpg"}
-actual = set()
-repaired = 0
+expected = sum(
+    p.is_file() and p.suffix.lower() == ".jpg" for p in Path("gallery").rglob("*")
+)
+removed = 0
 for page in output.rglob("*.html"):
     source = page.read_text()
-    repaired += source.count(malformed)
-    normalized = source.replace(malformed, prefix)
-    if normalized != source:
-        page.write_text(normalized)
-    for match in re.findall(re.escape(prefix) + r'[^"\x27<>]+', normalized):
-        actual.add(unquote(unescape(match[len(prefix):])))
-print(f"Repaired URL references: {repaired}")
-missing = expected - actual
-unexpected = actual - expected
-print(f"Expected originals: {len(expected)}, linked: {len(actual)}, missing: {len(missing)}, unexpected: {len(unexpected)}")
-assert not missing and not unexpected, "Original photo link mismatch"
-assert not any((output / "media/original").rglob("*.jpg")), "Original copies still present"
+    source, count = re.subn(
+        r'(data-download-url=")' + prefix + r'[^"]*"',
+        r'\g<1>false"',
+        source,
+    )
+    removed += count
+    source = re.sub(
+        r'href="' + prefix + r'([^"]*)"',
+        r'href="media/large/\1"',
+        source,
+    )
+    assert not re.search(prefix, source), f"Original URL remains in {page}"
+    page.write_text(source)
+print(f"Disabled download controls: {removed}; expected photos: {expected}")
+assert removed == expected, "Unexpected number of download controls"
+assert not any((output / "media/original").rglob("*.jpg")), (
+    "Original copies still present"
+)
