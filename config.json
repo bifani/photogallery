@@ -10,5 +10,6 @@
   "usage-stats": false,
   "photo-download": "link",
   "theme-style": "./custom.css",
-  "link-prefix": "https://raw.githubusercontent.com/bifani/photogallery/master/gallery/"
+  "link-prefix": "https://raw.githubusercontent.com/bifani/photogallery/master/gallery/",
+  "seo-location": "https://bifani.github.io/photogallery/"
 }
