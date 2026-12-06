@@ -1,13 +1,50 @@
 """Add nonvisual search and social metadata to generated gallery pages."""
 
 from html import escape, unescape
+from html.parser import HTMLParser
 from pathlib import Path
 import re
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit
 
 BASE = "https://bifani.github.io/photogallery/"
 SITE = "Simone Bifani | Photo Gallery"
 ROOT = Path("build_output")
+
+class PreviewImages(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.sources = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == "img" and values.get("src"):
+            self.sources.append(values["src"])
+        if values.get("data-src"):
+            self.sources.append(values["data-src"])
+
+
+def preview_url(page, html):
+    parser = PreviewImages()
+    parser.feed(html)
+    root = ROOT.resolve()
+    for src in parser.sources:
+        parsed = urlsplit(src)
+        if parsed.scheme or parsed.netloc:
+            continue
+        path = (page.parent / unquote(parsed.path)).resolve()
+        if not path.is_relative_to(root):
+            continue
+        relative = path.relative_to(root)
+        if relative.parts[:1] != ("media",):
+            continue
+        if relative.parts[1:2] in (("thumbs",), ("small",)):
+            large = root / "media" / "large" / Path(*relative.parts[2:])
+            if large.is_file():
+                path = large
+        if path.is_file() and path.suffix.lower() in (".jpg", ".jpeg", ".png"):
+            return BASE + quote(path.relative_to(root).as_posix())
+    return None
+
 
 for page in sorted(ROOT.rglob("*.html")):
     html = page.read_text(encoding="utf-8")
@@ -30,6 +67,17 @@ for page in sorted(ROOT.rglob("*.html")):
         f'<meta property="og:site_name" content="{SITE}">',
         '<meta property="og:type" content="website">',
     ]
+    image = preview_url(page, html)
+    if image is None:
+        candidates = sorted((ROOT / "media" / "large").rglob("*.jpg"))
+        assert candidates, f"No preview image available: {page}"
+        image = BASE + quote(candidates[0].relative_to(ROOT).as_posix())
+    tags.extend(
+        [
+            f'<meta property="og:image" content="{escape(image, quote=True)}">',
+            '<meta name="twitter:card" content="summary_large_image">',
+        ]
+    )
     assert not re.search(
         r'<(?:meta|link)\b[^>]*(?:og:title|rel="canonical"|name="description")',
         html,
