@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -135,7 +135,7 @@ jobs:
           uv run --locked python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/gallery-server" &
           server=$!
           trap 'kill "$server" || true' EXIT
-          for i in {1..20}; do
+          for _ in {1..20}; do
             if curl -fsS http://127.0.0.1:8765/photogallery/ >/dev/null; then break; fi
             sleep 1
           done
