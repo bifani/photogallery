@@ -1,10 +1,13 @@
 """Remove original download links while preserving gallery previews."""
+
 from pathlib import Path
 import re
 
 prefix = r"https:/+raw\.githubusercontent\.com/bifani/photogallery/master/gallery/"
 output = Path("build_output")
-expected = sum(p.is_file() and p.suffix.lower() == ".jpg" for p in Path("gallery").rglob("*"))
+expected = sum(
+    p.is_file() and p.suffix.lower() == ".jpg" for p in Path("gallery").rglob("*")
+)
 removed = 0
 for page in output.rglob("*.html"):
     source = page.read_text()
@@ -23,4 +26,6 @@ for page in output.rglob("*.html"):
     page.write_text(source)
 print(f"Disabled download controls: {removed}; expected photos: {expected}")
 assert removed == expected, "Unexpected number of download controls"
-assert not any((output / "media/original").rglob("*.jpg")), "Original copies still present"
+assert not any((output / "media/original").rglob("*.jpg")), (
+    "Original copies still present"
+)
