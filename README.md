@@ -24,6 +24,21 @@ docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup@sha256:28515408d13101
 
 Open the generated `build_output/index.html` or serve the output with a local static HTTP server.
 
+## Development checks
+
+Install [uv](https://docs.astral.sh/uv/), then configure the Git hooks:
+
+```sh
+uv tool install prek==0.5.4
+prek install
+prek run --all-files
+```
+
+The native `prek.toml` configuration defines the hooks. The independent
+`quality.yml` workflow runs the same pinned prek version in CI.
+Source media and generated output are excluded from generic hooks.
+Review and stage any automatic fixes before committing.
+
 ## Publishing
 
 GitHub Actions builds and validates pull requests. Pushes to `master` affecting gallery media, configuration, CSS or the publishing workflow build and publish the site using the official GitHub Pages artifact deployment actions. Manual dispatch and an annual January 1 rebuild are also supported. The Pages source must be set to GitHub Actions in repository settings.
