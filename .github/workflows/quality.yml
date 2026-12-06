@@ -23,6 +23,11 @@ jobs:
           cache-dependency-glob: |
             uv.lock
             prek.toml
+      - name: Generate candidate pytest lockfile
+        run: |
+          uv add --dev 'pytest==8.4.2'
+          cat uv.lock
+          git restore pyproject.toml uv.lock
       - name: Run prek
         run: uvx prek@0.5.4 run --all-files
       - name: Run Python tests
