@@ -12,11 +12,12 @@ parser.add_argument("output", type=Path)
 parser.add_argument("--record", action="store_true")
 args = parser.parse_args()
 manifest = args.output / ".source-hashes.json"
-current = {
-    p.relative_to(args.source).as_posix(): hashlib.file_digest(p.open("rb"), "sha256").hexdigest()
-    for p in args.source.rglob("*")
-    if p.is_file()
-}
+current = {}
+for path in args.source.rglob("*"):
+    if path.is_file():
+        with path.open("rb") as source:
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
+        current[path.relative_to(args.source).as_posix()] = digest
 if args.record:
     manifest.write_text(json.dumps(current, sort_keys=True) + "\n")
 else:
