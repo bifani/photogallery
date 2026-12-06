@@ -122,6 +122,8 @@ jobs:
           test -s public_site/index.html
           test ! -e public_site/.source-hashes.json
           test -z "$(find public_site -maxdepth 1 -name '*.db*' -print)"
+      - name: Validate public site links
+        run: uv run --locked python scripts/validate-links.py public_site
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v5
