@@ -54,9 +54,23 @@ jobs:
           output = Path("build_output")
           expected = {p.relative_to("gallery").as_posix() for p in Path("gallery").rglob("*") if p.is_file() and p.suffix.lower() == ".jpg"}
           actual = set()
-          for page in output.rglob("*.html"):
-              for match in re.findall(re.escape(prefix) + r'[^"\x27<>]+', page.read_text()):
-                  actual.add(unquote(unescape(match)))
+          for page in output.rglob("*"):
+              if not page.is_file() or page.suffix not in {".html", ".js", ".json"}:
+                  continue
+              source = page.read_text().replace(r"\/", "/")
+              for match in re.findall(re.escape(prefix.rstrip("/")) + r'/+[^"\x27<>]+', source):
+                  relative = unquote(unescape(match[len(prefix.rstrip("/")):].lstrip("/")))
+                  actual.add(relative)
+              if prefix.rstrip("/") in source:
+                  print(f"Original URL references found in {page.relative_to(output)}")
+          if not actual:
+              for page in output.rglob("*"):
+                  if page.is_file() and page.suffix in {".html", ".js", ".json"}:
+                      source = page.read_text().replace(r"\/", "/")
+                      sample = re.search(r'https?://[^"\x27<>\s]*raw\.githubusercontent\.com[^"\x27<>]*', source)
+                      if sample:
+                          print(f"Sample URL in {page.relative_to(output)}: {sample.group(0)[:300]}")
+                          break
           missing = expected - actual
           unexpected = actual - expected
           print(f"Expected originals: {len(expected)}, linked: {len(actual)}, missing: {len(missing)}, unexpected: {len(unexpected)}")
