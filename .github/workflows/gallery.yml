@@ -3,6 +3,11 @@ name: Publish Gallery
 on:
   push:
     branches: [master]
+    paths:
+      - 'gallery/**'
+      - 'config.json'
+      - 'custom.css'
+      - '.github/workflows/gallery.yml'
   pull_request:
     branches: [master]
   workflow_dispatch:
@@ -31,6 +36,8 @@ jobs:
         run: docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup /bin/sh -c "cd /work/ && thumbsup --config config.build.json"
       - name: Validate gallery
         run: test -s build_output/index.html
+      - name: Report generated site size
+        run: du -sh build_output
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v3
