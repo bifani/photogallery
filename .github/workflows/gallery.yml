@@ -7,6 +7,7 @@ on:
       - 'gallery/**'
       - 'config.json'
       - 'custom.css'
+      - 'scripts/invalidate-cache.py'
       - '.github/workflows/gallery.yml'
   pull_request:
     branches: [master]
@@ -37,13 +38,10 @@ jobs:
           key: gallery-v1-${{ runner.os }}-28515408-${{ hashFiles('config.json') }}-${{ hashFiles('gallery/**') }}
           restore-keys: |
             gallery-v1-${{ runner.os }}-28515408-${{ hashFiles('config.json') }}-
-      - name: Reset non-exact cache metadata
+      - name: Invalidate changed cached media
         if: steps.gallery-cache.outputs.cache-hit != 'true'
         run: |
-          # Force Thumbsup to re-index changed source media rather than trust stale metadata.
-          if [ -d build_output ]; then
-            find build_output -maxdepth 1 -type f -name '*.db' -delete
-          fi
+          python3 scripts/invalidate-cache.py gallery build_output
       - name: Set current copyright year
         run: |
           jq --arg year "$(date -u +%Y)" '.footer = ("© Simone Bifani " + $year)' config.json > config.build.json
@@ -51,6 +49,8 @@ jobs:
         run: time docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup@sha256:28515408d131016dcd3936c92e32721cc19ab5e883543fa35f078632778237ce /bin/sh -c "cd /work/ && thumbsup --config config.build.json"
       - name: Restore runner ownership of generated files
         run: sudo chown -R "$(id -u):$(id -g)" build_output
+      - name: Record source hashes
+        run: python3 scripts/invalidate-cache.py gallery build_output --record
       - name: Validate gallery
         run: test -s build_output/index.html
       - name: Normalize and validate original photo links
@@ -120,10 +120,11 @@ jobs:
             sudo chown -R "$(id -u):$(id -g)" "$tmp/build_output"
           }
           build
+          python3 scripts/invalidate-cache.py "$tmp/gallery" "$tmp/build_output" --record
           cp "${photos[1]}" "$tmp/gallery/Fixture/changed.jpg"
           cp "${photos[1]}" "$tmp/gallery/Fixture/added.jpg"
           rm "$tmp/gallery/Fixture/removed.jpg"
-          find "$tmp/build_output" -maxdepth 1 -type f -name '*.db' -delete
+          python3 scripts/invalidate-cache.py "$tmp/gallery" "$tmp/build_output"
           build
           for size in large small thumbs; do
             dir="$tmp/build_output/media/$size/Fixture"
