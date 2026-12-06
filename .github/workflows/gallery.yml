@@ -107,6 +107,8 @@ jobs:
             test ! -e "$dir/removed.jpg"
             cmp "$dir/changed.jpg" "$dir/added.jpg"
           done
+      - name: Add page metadata
+        run: uv run --locked python scripts/add-metadata.py
       - name: Validate SEO files
         run: |
           test -s build_output/sitemap.xml
