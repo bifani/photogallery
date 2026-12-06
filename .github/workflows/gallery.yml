@@ -10,7 +10,7 @@ on:
       - 'pyproject.toml'
       - 'uv.lock'
       - '.python-version'
-      - 'scripts/invalidate-cache.py'
+      - 'scripts/**'
       - '.github/workflows/gallery.yml'
   pull_request:
     branches: [master]
@@ -64,55 +64,12 @@ jobs:
         run: test -s build_output/index.html
       - name: Normalize and validate original photo links
         run: |
-          uv run --locked python - <<'PY'
-          from pathlib import Path
-          from html import unescape
-          from urllib.parse import unquote
-          import re
-
-          prefix = "https://raw.githubusercontent.com/bifani/photogallery/master/gallery/"
-          malformed = prefix.replace("https://", "https:/")
-          output = Path("build_output")
-          expected = {p.relative_to("gallery").as_posix() for p in Path("gallery").rglob("*") if p.is_file() and p.suffix.lower() == ".jpg"}
-          actual = set()
-          repaired = 0
-          for page in output.rglob("*.html"):
-              source = page.read_text()
-              repaired += source.count(malformed)
-              normalized = source.replace(malformed, prefix)
-              if normalized != source:
-                  page.write_text(normalized)
-              for match in re.findall(re.escape(prefix) + r'[^"\x27<>]+', normalized):
-                  actual.add(unquote(unescape(match[len(prefix):])))
-          print(f"Repaired URL references: {repaired}")
-          missing = expected - actual
-          unexpected = actual - expected
-          print(f"Expected originals: {len(expected)}, linked: {len(actual)}, missing: {len(missing)}, unexpected: {len(unexpected)}")
-          assert not missing and not unexpected, "Original photo link mismatch"
-          assert not any((output / "media/original").rglob("*.jpg")), "Original copies still present"
-          PY
+          uv run --locked python scripts/normalize-links.py
       - name: Report generated site size
         run: |
           du -sh build_output
           du -h --max-depth=2 build_output | sort -hr | head -n 40
-          uv run --locked python - <<'PY'
-          from collections import Counter
-          from pathlib import Path
-
-          for root in (Path("gallery"), Path("build_output")):
-              sizes = Counter()
-              counts = Counter()
-              for file in root.rglob("*"):
-                  if file.is_file():
-                      relative = file.relative_to(root)
-                      category = "/".join(relative.parts[:2]) if root.name == "build_output" and relative.parts[0] == "media" else root.name
-                      key = (category, file.suffix.lower() or "(none)")
-                      sizes[key] += file.stat().st_size
-                      counts[key] += 1
-              print(f"Size breakdown: {root}")
-              for key, size in sizes.most_common():
-                  print(f"{key[0]} {key[1]}: {counts[key]} files, {size / 2**20:.2f} MiB")
-          PY
+          uv run --locked python scripts/report-size.py
       - name: Test incremental media changes
         if: github.event_name == 'pull_request'
         run: |
