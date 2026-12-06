@@ -37,7 +37,27 @@ jobs:
       - name: Validate gallery
         run: test -s build_output/index.html
       - name: Report generated site size
-        run: du -sh build_output
+        run: |
+          du -sh build_output
+          du -h --max-depth=2 build_output | sort -hr | head -n 40
+          python3 - <<'PY'
+          from collections import Counter
+          from pathlib import Path
+
+          for root in (Path("gallery"), Path("build_output")):
+              sizes = Counter()
+              counts = Counter()
+              for file in root.rglob("*"):
+                  if file.is_file():
+                      relative = file.relative_to(root)
+                      category = "/".join(relative.parts[:2]) if root.name == "build_output" and relative.parts[0] == "media" else root.name
+                      key = (category, file.suffix.lower() or "(none)")
+                      sizes[key] += file.stat().st_size
+                      counts[key] += 1
+              print(f"Size breakdown: {root}")
+              for key, size in sizes.most_common():
+                  print(f"{key[0]} {key[1]}: {counts[key]} files, {size / 2**20:.2f} MiB")
+          PY
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v3
