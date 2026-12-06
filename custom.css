@@ -1,1 +1,6 @@
 /* Your custom styles goes here */
+
+/* Hide the LightGallery download control. */
+.lg-download {
+  display: none !important;
+}
