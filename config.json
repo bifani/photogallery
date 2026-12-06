@@ -9,6 +9,6 @@
   "footer": "© Simone Bifani 2022",
   "usage-stats": false,
   "photo-download": "link",
-  "download-link-prefix": "https://raw.githubusercontent.com/bifani/photogallery/master/gallery/",
-  "theme-style": "./custom.css"
+  "theme-style": "./custom.css",
+  "link-prefix": "https://raw.githubusercontent.com/bifani/photogallery/master/gallery/"
 }
