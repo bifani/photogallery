@@ -104,6 +104,34 @@ jobs:
               for key, size in sizes.most_common():
                   print(f"{key[0]} {key[1]}: {counts[key]} files, {size / 2**20:.2f} MiB")
           PY
+      - name: Test incremental media changes
+        if: github.event_name == 'pull_request'
+        run: |
+          set -eu
+          tmp="$(mktemp -d)"
+          trap 'sudo rm -rf "$tmp"' EXIT
+          mkdir -p "$tmp/gallery/Fixture"
+          mapfile -d '' -t photos < <(find gallery -type f -iname '*.jpg' -print0)
+          cp "${photos[0]}" "$tmp/gallery/Fixture/changed.jpg"
+          cp "${photos[0]}" "$tmp/gallery/Fixture/removed.jpg"
+          jq 'del(.["theme-style"]) | .input = "./gallery" | .output = "./build_output"' config.build.json > "$tmp/config.json"
+          build() {
+            docker run --rm -v "$tmp:/work" thumbsupgallery/thumbsup@sha256:28515408d131016dcd3936c92e32721cc19ab5e883543fa35f078632778237ce /bin/sh -c "cd /work && thumbsup --config config.json"
+            sudo chown -R "$(id -u):$(id -g)" "$tmp/build_output"
+          }
+          build
+          cp "${photos[1]}" "$tmp/gallery/Fixture/changed.jpg"
+          cp "${photos[1]}" "$tmp/gallery/Fixture/added.jpg"
+          rm "$tmp/gallery/Fixture/removed.jpg"
+          find "$tmp/build_output" -maxdepth 1 -type f -name '*.db' -delete
+          build
+          for size in large small thumbs; do
+            dir="$tmp/build_output/media/$size/Fixture"
+            test -s "$dir/changed.jpg"
+            test -s "$dir/added.jpg"
+            test ! -e "$dir/removed.jpg"
+            cmp "$dir/changed.jpg" "$dir/added.jpg"
+          done
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v5
