@@ -6,7 +6,7 @@ Scope: photogallery only. Coordinate standards with bifani/bifani.github.io and 
 
 Master baseline: c3a308eda1ba106e47779a92beb75dd1f2241736.
 Quality run 47760485002 and deployment run 47760484992 succeeded.
-PR 35 diagnostics pending quality revalidation.
+PR 35 diagnostics merged at 696ac855d0b2e274ec98e9e9986680237aa971fa. Post-merge quality run 47765676822 and deployment run 47765676751 succeeded.
 
 Existing coverage: uv, locked pytest, prek, Ruff, actionlint, incremental cache fixture, 6185 local references across 23 pages, sitemap and metadata, Chromium lightbox test, Lighthouse. Public staging excludes cache database and hash manifest.
 
