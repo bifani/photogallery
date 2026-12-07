@@ -48,7 +48,7 @@ const path = require('node:path');
       }
       await page.waitForTimeout(1000);
       await page.keyboard.press('Escape');
-      await image.waitFor({ state: 'hidden' });
+      await page.locator('.lg-outer').waitFor({ state: 'hidden' });
       albums++;
       console.log('Lightbox verified: ' + path.basename(file));
     }
