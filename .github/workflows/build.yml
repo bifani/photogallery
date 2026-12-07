@@ -2,6 +2,10 @@ name: Reusable gallery build
 
 on:
   workflow_call:
+    inputs:
+      extended_browsers:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -114,6 +118,12 @@ jobs:
             sleep 1
           done
           make test-browser
+          if [[ "${{ inputs.extended_browsers || github.event_name == 'pull_request' }}" == true ]]; then
+            "$RUNNER_TEMP/lightbox/node_modules/.bin/playwright" install --with-deps firefox webkit
+            for browser in firefox webkit; do
+              BROWSER="$browser" make test-browser
+            done
+          fi
       - name: Upload browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
