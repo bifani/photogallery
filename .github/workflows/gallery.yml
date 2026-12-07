@@ -9,6 +9,7 @@ on:
       - 'custom.css'
       - 'pyproject.toml'
       - 'uv.lock'
+      - 'Makefile'
       - '.python-version'
       - 'scripts/**'
       - '.github/workflows/gallery.yml'
