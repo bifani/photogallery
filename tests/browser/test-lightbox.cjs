@@ -57,6 +57,9 @@ const path = require('node:path');
         const img = document.querySelector('.lg-current img.lg-object');
         return img && img.complete && img.naturalWidth > 0;
       });
+      // Wait for the opening transition before sending Escape.
+      await page.locator('.lg-outer.lg-visible').waitFor({ state: 'visible' });
+      await page.waitForTimeout(1000);
       await page.keyboard.press('Escape');
       await image.waitFor({ state: 'hidden' });
       albums++;
