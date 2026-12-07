@@ -53,3 +53,5 @@ All interventions implemented or explicitly deferred with rationale, green relev
 Gallery PR #54: PR run 47879717063 passed visual manifest comparison, accessibility baseline and Lighthouse. Master runs 47882681244 and 47882681229 passed quality, build and deployment; visual comparison and Lighthouse skipped on master. Extended browser and visual coverage, security, repeated performance benchmarks and live smoke verification remain unverified.
 
 Keep composite backlog items unchecked until every acceptance criterion is verified. Successful deployment workflow is not evidence of live endpoint verification.
+
+Branch migration (2026-12-07): the default branch is now `main`. Operational references to `master` in this plan refer to `main` going forward; historical evidence retains its original branch name. Cross-browser PR #56 (run 47892320869) passed PR CI and was merged; scheduled/manual coverage and post-merge deployment verification remain outstanding.
