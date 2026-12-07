@@ -51,14 +51,16 @@ const path = require('node:path');
       // Test Escape independently of slide transitions and focus changes.
       await page.locator('.lg-close').click();
       await page.locator('.lg-outer').waitFor({ state: 'hidden' });
+      // Use a fresh document to isolate Escape from the previous gallery instance.
+      await page.reload();
       await thumbnail.click();
       await image.waitFor({ state: 'visible' });
       await page.waitForFunction(() => {
         const img = document.querySelector('.lg-current img.lg-object');
         return img && img.complete && img.naturalWidth > 0;
       });
-      // Wait for the opening transition before sending Escape.
       await page.locator('.lg-outer.lg-visible').waitFor({ state: 'visible' });
+      await page.waitForFunction(() => document.hasFocus());
       await page.waitForTimeout(1000);
       await page.keyboard.press('Escape');
       await image.waitFor({ state: 'hidden' });
