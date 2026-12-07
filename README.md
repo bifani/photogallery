@@ -38,9 +38,11 @@ Install [uv](https://docs.astral.sh/uv/), then configure the Git hooks:
 ```sh
 uv tool install prek==0.5.4
 prek install
-prek run --all-files
+make sync
+make check
 ```
 
+The Makefile exposes `sync`, `lock-check`, `lint`, `test` and `check` targets shared by local development and CI.
 The native `prek.toml` configuration defines the hooks. The independent
 `quality.yml` workflow runs the same pinned prek version in CI.
 Source media and generated output are excluded from generic hooks.
