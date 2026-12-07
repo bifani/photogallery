@@ -64,14 +64,14 @@ for page in sorted(ROOT.rglob("*.html")):
         flags=re.I,
     )
     html = re.sub(
-        r'<meta\b[^>]*\bname=["\']viewport["\'][^>]*>',
+        r"""<meta\b[^>]*\bname=["']viewport["'][^>]*>""",
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         html,
         flags=re.I,
     )
     html = re.sub(
-        r'(<ul\b[^>]*\bid=["\']media["\'][^>]*>.*?</ul>)',
-        r'<main>\1</main>',
+        r"""(<ul\b[^>]*\bid=["']media["'][^>]*>.*?</ul>)""",
+        r"<main>\1</main>",
         html,
         count=1,
         flags=re.I | re.S,
