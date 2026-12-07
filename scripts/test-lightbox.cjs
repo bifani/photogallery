@@ -46,9 +46,17 @@ const path = require('node:path');
           return img && img.getAttribute('src') === previous && img.complete && img.naturalWidth > 0;
         }, first);
       }
-      await page.waitForTimeout(1000);
-      await page.keyboard.press('Escape');
+      // Test Escape independently of slide transitions and focus changes.
+      await page.locator('.lg-close').click();
       await page.locator('.lg-outer').waitFor({ state: 'hidden' });
+      await thumbnail.click();
+      await image.waitFor({ state: 'visible' });
+      await page.waitForFunction(() => {
+        const img = document.querySelector('.lg-current img.lg-object');
+        return img && img.complete && img.naturalWidth > 0;
+      });
+      await page.keyboard.press('Escape');
+      await image.waitFor({ state: 'hidden' });
       albums++;
       console.log('Lightbox verified: ' + path.basename(file));
     }
