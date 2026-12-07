@@ -49,6 +49,20 @@ def preview_url(page, html):
 
 for page in sorted(ROOT.rglob("*.html")):
     html = page.read_text(encoding="utf-8")
+    # Preserve existing language declarations and allow browser zoom.
+    html = re.sub(
+        r"<html(?=[\\s>])(?![^>]*\\blang\\s*=)",
+        '<html lang="en"',
+        html,
+        count=1,
+        flags=re.I,
+    )
+    html = re.sub(
+        r",\\s*(?:user-scalable\\s*=\\s*no|maximum-scale\\s*=\\s*[0-9.]+)",
+        "",
+        html,
+        flags=re.I,
+    )
     relative = page.relative_to(ROOT).as_posix()
     url = BASE + ("" if relative == "index.html" else quote(relative))
     match = re.search(r"<title>(.*?)</title>", html, re.I | re.S)
