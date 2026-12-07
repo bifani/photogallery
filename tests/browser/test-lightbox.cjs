@@ -80,6 +80,8 @@ const path = require('node:path');
           events: window.__escapeEvents,
           activeElement: document.activeElement?.outerHTML.slice(0, 300),
           outerClass: document.querySelector('.lg-outer')?.className,
+          windowKeyHandlers: window.jQuery?._data(window, 'events')?.keyup?.map(h => ({ namespace: h.namespace, handler: String(h.handler).slice(0, 1500) })),
+          settings: window.jQuery ? Array.from(document.querySelectorAll('li[data-src]')).slice(0, 1).map(el => { const g = window.jQuery(el.parentElement).data('lightGallery'); return { escKey: g?.s?.escKey, closable: g?.s?.closable, lgBusy: g?.lgBusy, thumbOpen: document.querySelector('.lg-outer')?.classList.contains('lg-thumb-open') }; }) : [],
           bodyClass: document.body.className,
           gallery: window.jQuery ? Array.from(document.querySelectorAll('li[data-src]')).slice(0, 1).map(el => ({
             parentDataKeys: Object.keys(window.jQuery(el.parentElement).data() || {})
