@@ -6,8 +6,10 @@ const path = require('node:path');
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const base = 'http://127.0.0.1:8765/photogallery/';
+  let context;
   try {
     const page = await browser.newPage();
+    context = page;
     const home = await page.goto(base);
     assert.ok(home && home.ok(), 'Homepage must load');
     const files = fs.readdirSync('public_site').filter(name => name.endsWith('.html')).sort();
@@ -61,6 +63,7 @@ const path = require('node:path');
       console.log('Lightbox verified: ' + path.basename(file));
     }
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    context = mobile;
     for (const route of ['', 'All-Around.html']) {
       const response = await mobile.goto(base + route);
       assert.ok(response && response.ok(), 'Mobile: ' + route);
@@ -76,6 +79,13 @@ const path = require('node:path');
     console.log('Mobile homepage and reference album verified');
     assert.ok(albums > 1, 'Expected multiple photo albums');
     console.log('Verified ' + albums + ' photo pages across ' + files.length + ' HTML files');
+  } catch (error) {
+    fs.mkdirSync('browser_reports', { recursive: true });
+    fs.writeFileSync('browser_reports/failure.txt', String(error.stack || error));
+    if (context && !context.isClosed()) {
+      await context.screenshot({ path: 'browser_reports/failure.png', timeout: 5000 }).catch(console.error);
+    }
+    throw error;
   } finally {
     await browser.close();
   }
