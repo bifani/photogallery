@@ -37,12 +37,16 @@ const path = require('node:path');
           const img = document.querySelector('.lg-current img.lg-object');
           return img && img.getAttribute('src') !== previous && img.complete && img.naturalWidth > 0;
         }, first);
+        // LightGallery ignores input while its slide transition is busy.
+        // Wait for the transition window before testing the reverse direction.
+        await page.waitForTimeout(1000);
         await page.keyboard.press('ArrowLeft');
         await page.waitForFunction(previous => {
           const img = document.querySelector('.lg-current img.lg-object');
           return img && img.getAttribute('src') === previous && img.complete && img.naturalWidth > 0;
         }, first);
       }
+      await page.waitForTimeout(1000);
       await page.keyboard.press('Escape');
       await image.waitFor({ state: 'hidden' });
       albums++;
