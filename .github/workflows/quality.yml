@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,8 +24,10 @@ jobs:
             uv.lock
             prek.toml
       - name: Sync locked dependencies
-        run: uv sync --locked
+        run: make sync
+      - name: Check dependency lock
+        run: make lock-check
       - name: Run prek
-        run: uvx prek@0.5.4 run --all-files
+        run: make lint
       - name: Run Python tests
-        run: uv run --locked pytest -q
+        run: make test
