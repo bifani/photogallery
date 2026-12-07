@@ -50,7 +50,7 @@ Review and stage any automatic fixes before committing.
 
 ## Publishing
 
-GitHub Actions builds and validates pull requests. Pushes to `master` affecting gallery media, configuration, CSS or the publishing workflow build and publish the site using the official GitHub Pages artifact deployment actions. Manual dispatch and an annual January 1 rebuild are also supported. The Pages source must be set to GitHub Actions in repository settings.
+GitHub Actions builds and validates pull requests. Pushes to `main` affecting gallery media, configuration, CSS or the publishing workflow build and publish the site using the official GitHub Pages artifact deployment actions. Manual dispatch and an annual January 1 rebuild are also supported. The Pages source must be set to GitHub Actions in repository settings.
 
 Use dedicated branches and pull requests for all changes. Review CI results before merging.
 
