@@ -19,7 +19,8 @@ def main():
     removed = sorted(baseline.keys() - candidate.keys())
     common = baseline.keys() & candidate.keys()
     changed = sorted(name for name in common if baseline[name] != candidate[name])
-    print(json.dumps({"added": added, "removed": removed, "changed": changed}, indent=2))
+    report = {"added": added, "removed": removed, "changed": changed}
+    print(json.dumps(report, indent=2))
     return int(bool(added or removed or changed) and args.strict)
 
 
