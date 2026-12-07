@@ -63,6 +63,19 @@ for page in sorted(ROOT.rglob("*.html")):
         html,
         flags=re.I,
     )
+    html = re.sub(
+        r'<meta\b[^>]*\bname=["\']viewport["\'][^>]*>',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        html,
+        flags=re.I,
+    )
+    html = re.sub(
+        r'(<ul\b[^>]*\bid=["\']media["\'][^>]*>.*?</ul>)',
+        r'<main>\1</main>',
+        html,
+        count=1,
+        flags=re.I | re.S,
+    )
     relative = page.relative_to(ROOT).as_posix()
     url = BASE + ("" if relative == "index.html" else quote(relative))
     match = re.search(r"<title>(.*?)</title>", html, re.I | re.S)
