@@ -23,5 +23,9 @@ const assert = require('node:assert/strict');
     await browser.close();
     fs.writeFileSync('accessibility-report.json', JSON.stringify(results, null, 2));
   }
-  console.log('Accessibility baseline: ' + results.length + ' scenarios; findings advisory');
+  assert.equal(results.length, fs.readdirSync('public_site').filter(p => p.endsWith('.html')).length * 2);
+  const failures = results.flatMap(r => r.violations.map(v => ({ page: r.page, width: r.width, rule: v.id })));
+  for (const failure of failures) console.error(failure);
+  assert.equal(failures.length, 0, 'Accessibility rule violations');
+  console.log('Accessibility gate: ' + results.length + ' scenarios passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
