@@ -3,7 +3,7 @@
 from pathlib import Path
 import re
 
-prefix = r"https:/+raw\.githubusercontent\.com/bifani/photogallery/master/gallery/"
+prefix = r"https:/+raw\.githubusercontent\.com/bifani/photogallery/main/gallery/"
 output = Path("build_output")
 expected = sum(
     p.is_file() and p.suffix.lower() == ".jpg" for p in Path("gallery").rglob("*")
