@@ -30,3 +30,8 @@ stage-public:
 
 validate-public:
 	$(PYTHON) scripts/validate-links.py public_site
+
+.PHONY: test-browser
+
+test-browser:
+	node scripts/test-lightbox.cjs
