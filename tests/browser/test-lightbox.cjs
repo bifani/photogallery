@@ -1,0 +1,95 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const base = 'http://127.0.0.1:8765/photogallery/';
+  let context;
+  try {
+    const page = await browser.newPage();
+    context = page;
+    const home = await page.goto(base);
+    assert.ok(home && home.ok(), 'Homepage must load');
+    const files = fs.readdirSync('public_site').filter(name => name.endsWith('.html')).sort();
+    assert.ok(files.includes('All-Around.html'), 'Expected reference album');
+    let albums = 0;
+    for (const file of files) {
+      const response = await page.goto(base + encodeURIComponent(file));
+      assert.ok(response && response.ok(), file);
+      const thumbnail = page.locator('li[data-src] a:has(img)').first();
+      if (!(await thumbnail.count())) {
+        console.log('Non-photo page: ' + file);
+        continue;
+      }
+      await thumbnail.waitFor({ state: 'visible' });
+      await thumbnail.click();
+      const image = page.locator('.lg-current img.lg-object').first();
+      await image.waitFor({ state: 'visible' });
+      await page.waitForFunction(() => {
+        const img = document.querySelector('.lg-current img.lg-object');
+        return img && img.complete && img.naturalWidth > 0;
+      });
+      assert.equal(await page.locator('.lg-download:visible').count(), 0, file);
+      if (await page.locator('li[data-src] a:has(img)').count() > 1) {
+        const first = await image.getAttribute('src');
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(previous => {
+          const img = document.querySelector('.lg-current img.lg-object');
+          return img && img.getAttribute('src') !== previous && img.complete && img.naturalWidth > 0;
+        }, first);
+        // LightGallery ignores input while its slide transition is busy.
+        // Wait for the transition window before testing the reverse direction.
+        await page.waitForTimeout(1000);
+        await page.keyboard.press('ArrowLeft');
+        await page.waitForFunction(previous => {
+          const img = document.querySelector('.lg-current img.lg-object');
+          return img && img.getAttribute('src') === previous && img.complete && img.naturalWidth > 0;
+        }, first);
+      }
+      // Test Escape independently of slide transitions and focus changes.
+      await page.locator('.lg-close').click();
+      await page.locator('.lg-outer').waitFor({ state: 'hidden' });
+      await thumbnail.click();
+      await image.waitFor({ state: 'visible' });
+      await page.waitForFunction(() => {
+        const img = document.querySelector('.lg-current img.lg-object');
+        return img && img.complete && img.naturalWidth > 0;
+      });
+      await page.keyboard.press('Escape');
+      await image.waitFor({ state: 'hidden' });
+      albums++;
+      console.log('Lightbox verified: ' + path.basename(file));
+    }
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    context = mobile;
+    for (const route of ['', 'All-Around.html']) {
+      const response = await mobile.goto(base + route);
+      assert.ok(response && response.ok(), 'Mobile: ' + route);
+      assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Mobile horizontal overflow: ' + route);
+    }
+    await mobile.locator('li[data-src] a:has(img)').first().tap();
+    await mobile.waitForFunction(() => {
+      const img = document.querySelector('.lg-current img.lg-object');
+      return img && img.complete && img.naturalWidth > 0;
+    });
+    assert.equal(await mobile.locator('.lg-download:visible').count(), 0);
+    await mobile.close();
+    console.log('Mobile homepage and reference album verified');
+    assert.ok(albums > 1, 'Expected multiple photo albums');
+    console.log('Verified ' + albums + ' photo pages across ' + files.length + ' HTML files');
+  } catch (error) {
+    fs.mkdirSync('browser_reports', { recursive: true });
+    fs.writeFileSync('browser_reports/failure.txt', String(error.stack || error));
+    if (context && !context.isClosed()) {
+      await context.screenshot({ path: 'browser_reports/failure.png', timeout: 5000 }).catch(console.error);
+    }
+    throw error;
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
