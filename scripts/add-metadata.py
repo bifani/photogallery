@@ -79,7 +79,8 @@ for page in sorted(ROOT.rglob("*.html")):
     relative = page.relative_to(ROOT).as_posix()
     if relative == "index.html":
         html = html.replace(
-            '<div id="albums">', '<div id="albums" role="region" aria-label="Photo albums">'
+            '<div id="albums">',
+            '<div id="albums" role="region" aria-label="Photo albums">',
         )
         html = re.sub(
             r"<h3>(.*?)</h3>",
