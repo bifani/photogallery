@@ -13,8 +13,6 @@ on:
       - 'scripts/**'
       - '.github/workflows/gallery.yml'
       - '.github/workflows/build.yml'
-  pull_request:
-    branches: [master]
   workflow_dispatch:
   schedule:
     - cron: '15 2 1 1 *'
@@ -33,7 +31,7 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
