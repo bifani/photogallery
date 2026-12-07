@@ -140,6 +140,33 @@ jobs:
             sleep 1
           done
           node scripts/test-lightbox.cjs
+      - name: Run Lighthouse baseline
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lighthouse" --no-audit --no-fund lighthouse@12.8.2
+          mkdir -p lighthouse_reports
+          uv run --locked python -m http.server 8766 --bind 127.0.0.1 --directory "$RUNNER_TEMP/gallery-server" &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for _ in {1..20}; do
+            if curl -fsS http://127.0.0.1:8766/photogallery/ >/dev/null; then break; fi
+            sleep 1
+          done
+          for page in index.html All-Around.html; do
+            for device in mobile desktop; do
+              args=()
+              if [ "$device" = desktop ]; then args+=(--preset=desktop); fi
+              "$RUNNER_TEMP/lighthouse/node_modules/.bin/lighthouse" "http://127.0.0.1:8766/photogallery/$page" --chrome-flags="--headless --no-sandbox" --output=json --output=html --output-path="lighthouse_reports/${page%.html}-$device" --quiet "${args[@]}"
+            done
+          done
+          uv run --locked python scripts/report-lighthouse.py
+      - name: Upload Lighthouse reports
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: lighthouse_reports/
+          retention-days: 14
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v5
