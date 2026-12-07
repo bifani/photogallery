@@ -23,6 +23,23 @@ for page in output.rglob("*.html"):
         source,
     )
     assert not re.search(prefix, source), f"Original URL remains in {page}"
+    # The bundled LightGallery registers arrow navigation but no Escape handler.
+    # Route Escape through its existing close control, only while the modal is open.
+    marker = 'id="gallery-escape-support"'
+    if marker not in source:
+        script = """<script id="gallery-escape-support">
+document.addEventListener('keydown', function (event) {
+  if (event.key !== 'Escape') return;
+  const gallery = document.querySelector('.lg-outer.lg-visible');
+  const close = gallery && gallery.querySelector('.lg-close');
+  if (close) {
+    event.preventDefault();
+    close.click();
+  }
+});
+</script>"""
+        assert "</body>" in source, f"Missing body end in {page}"
+        source = source.replace("</body>", script + "</body>", 1)
     page.write_text(source)
 print(f"Disabled download controls: {removed}; expected photos: {expected}")
 assert removed == expected, "Unexpected number of download controls"
