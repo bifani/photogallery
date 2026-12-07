@@ -78,7 +78,7 @@ for page in sorted(ROOT.rglob("*.html")):
     )
     relative = page.relative_to(ROOT).as_posix()
     if relative == "index.html":
-        html = html.replace('<div id="albums">', '<div id="albums" role="main">')
+        # The existing main landmark already contains the album list.
         html = re.sub(
             r"<h3>(.*?)</h3>",
             r'<h3 role="heading" aria-level="2">\1</h3>',
