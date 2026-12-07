@@ -1,10 +1,13 @@
-const { chromium } = require('playwright');
+const { chromium, firefox, webkit } = require('playwright');
+const engine = process.env.BROWSER || 'chromium';
+const engines = { chromium, firefox, webkit };
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  assert.ok(Object.hasOwn(engines, engine), 'Unsupported browser: ' + engine);
+  const browser = await engines[engine].launch({ headless: true });
   const base = 'http://127.0.0.1:8765/photogallery/';
   let context;
   try {
@@ -92,7 +95,7 @@ const path = require('node:path');
       albums++;
       console.log('Lightbox verified: ' + path.basename(file));
     }
-    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: engine !== 'firefox', hasTouch: true });
     context = mobile;
     for (const route of ['', 'All-Around.html']) {
       const response = await mobile.goto(base + route);
@@ -108,7 +111,7 @@ const path = require('node:path');
     await mobile.close();
     console.log('Mobile homepage and reference album verified');
     assert.ok(albums > 1, 'Expected multiple photo albums');
-    console.log('Verified ' + albums + ' photo pages across ' + files.length + ' HTML files');
+    console.log(engine + ': Verified ' + albums + ' photo pages across ' + files.length + ' HTML files');
   } catch (error) {
     fs.mkdirSync('browser_reports', { recursive: true });
     fs.writeFileSync('browser_reports/failure.txt', String(error.stack || error));
