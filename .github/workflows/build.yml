@@ -96,14 +96,9 @@ jobs:
           grep -F 'https://bifani.github.io/photogallery/sitemap.xml' build_output/robots.txt
           uv run --locked python -c 'import xml.etree.ElementTree as ET; root = ET.parse("build_output/sitemap.xml").getroot(); urls = [e.text for e in root.findall(".//{*}url/{*}loc")]; assert urls and all(u.startswith("https://bifani.github.io/photogallery/") for u in urls); print(f"Validated {len(urls)} sitemap URLs")'
       - name: Prepare public site
-        run: |
-          mkdir -p public_site
-          rsync -a --exclude='/.source-hashes.json' --exclude='/*.db' --exclude='/*.db-*' build_output/ public_site/
-          test -s public_site/index.html
-          test ! -e public_site/.source-hashes.json
-          test -z "$(find public_site -maxdepth 1 -name '*.db*' -print)"
+        run: make stage-public
       - name: Validate public site links
-        run: uv run --locked python scripts/validate-links.py public_site
+        run: make validate-public
       - name: Test lightbox in Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/lightbox" --no-audit --no-fund playwright@1.56.1
