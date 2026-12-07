@@ -77,6 +77,17 @@ for page in sorted(ROOT.rglob("*.html")):
         flags=re.I | re.S,
     )
     relative = page.relative_to(ROOT).as_posix()
+    if relative == "index.html":
+        html = html.replace(
+            '<div id="albums">',
+            '<div id="albums" role="region" aria-label="Photo albums">',
+        )
+        html = re.sub(
+            r"<h3>(.*?)</h3>",
+            r'<h3 role="heading" aria-level="2">\1</h3>',
+            html,
+            flags=re.S,
+        )
     url = BASE + ("" if relative == "index.html" else quote(relative))
     match = re.search(r"<title>(.*?)</title>", html, re.I | re.S)
     assert match, f"Missing title: {page}"
