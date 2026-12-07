@@ -2,7 +2,7 @@ name: Publish Gallery
 
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - 'gallery/**'
       - 'config.json'
@@ -31,7 +31,7 @@ jobs:
     uses: ./.github/workflows/build.yml
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
