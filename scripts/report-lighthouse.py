@@ -35,7 +35,11 @@ for report in reports:
                     if isinstance(node, dict) and node.get("selector"):
                         lines.append(f"  - Selector: `{node['selector']}`")
         lines.append("")
-    for key in ("largest-contentful-paint", "cumulative-layout-shift", "total-blocking-time"):
+    for key in (
+        "largest-contentful-paint",
+        "cumulative-layout-shift",
+        "total-blocking-time",
+    ):
         audit = data["audits"].get(key, {})
         lines.append(f"- {key}: {audit.get('displayValue', 'n/a')}")
 summary = "\n".join(lines) + "\n"
