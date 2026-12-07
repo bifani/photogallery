@@ -47,3 +47,9 @@ Align Makefile targets with CV after inspecting its current implementation. Keep
 ## Completion
 
 All interventions implemented or explicitly deferred with rationale, green relevant CI, verified deployment, no open plan PRs, measured baseline comparison and limitations documented. Record PR and run IDs in linked PR descriptions or this plan. Stop for owner input on design, privacy, security policy, required settings or inaccessible tools. Do not merge while CI is pending or failed. Use expected head SHA and non-force updates.
+
+## Verified progress (2026-12-07)
+
+Gallery PR #54: PR run 47879717063 passed visual manifest comparison, accessibility baseline and Lighthouse. Master runs 47882681244 and 47882681229 passed quality, build and deployment; visual comparison and Lighthouse skipped on master. Extended browser and visual coverage, security, repeated performance benchmarks and live smoke verification remain unverified.
+
+Keep composite backlog items unchecked until every acceptance criterion is verified. Successful deployment workflow is not evidence of live endpoint verification.
