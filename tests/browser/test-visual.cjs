@@ -18,6 +18,8 @@ const assert = require('node:assert/strict');
         await page.evaluate(() => document.fonts.ready);
         const file = name + '-' + width + '.png';
         const bytes = await page.screenshot({ path: 'visual-reports/' + file, animations: 'disabled', caret: 'hide' });
+        const second = await page.screenshot({ animations: 'disabled', caret: 'hide' });
+        assert(bytes.equals(second), 'Unstable screenshot: ' + file);
         manifest[file] = crypto.createHash('sha256').update(bytes).digest('hex');
       }
       await page.close();
