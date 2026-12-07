@@ -134,6 +134,7 @@ jobs:
             sleep 1
           done
           node tests/browser/test-accessibility.cjs
+          node tests/browser/test-visual.cjs
       - name: Upload accessibility report
         if: always()
         uses: actions/upload-artifact@v7
@@ -141,6 +142,13 @@ jobs:
           name: accessibility-report
           path: accessibility-report.json
           if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload visual baseline
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baseline
+          path: visual-reports/
+          if-no-files-found: error
           retention-days: 14
       - name: Run Lighthouse baseline
         if: github.event_name == 'pull_request'
