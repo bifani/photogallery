@@ -51,14 +51,44 @@ const path = require('node:path');
       // Test Escape independently of slide transitions and focus changes.
       await page.locator('.lg-close').click();
       await page.locator('.lg-outer').waitFor({ state: 'hidden' });
+      // Use a fresh document to isolate Escape from the previous gallery instance.
+      await page.reload();
       await thumbnail.click();
       await image.waitFor({ state: 'visible' });
       await page.waitForFunction(() => {
         const img = document.querySelector('.lg-current img.lg-object');
         return img && img.complete && img.naturalWidth > 0;
       });
+      await page.locator('.lg-outer.lg-visible').waitFor({ state: 'visible' });
+      await page.waitForFunction(() => document.hasFocus());
+      await page.waitForTimeout(1000);
+      // Legacy LightGallery listens for keyup on window and uses keyCode.
+      await page.evaluate(() => {
+        window.__escapeEvents = [];
+        for (const type of ['keydown', 'keyup']) {
+          window.addEventListener(type, event => {
+            window.__escapeEvents.push({ type, key: event.key, keyCode: event.keyCode,
+              target: event.target?.nodeName, focused: document.hasFocus() });
+          }, true);
+        }
+      });
       await page.keyboard.press('Escape');
-      await image.waitFor({ state: 'hidden' });
+      try {
+        await image.waitFor({ state: 'hidden' });
+      } catch (error) {
+        console.error('Escape diagnostics', JSON.stringify(await page.evaluate(() => ({
+          events: window.__escapeEvents,
+          activeElement: document.activeElement?.outerHTML.slice(0, 300),
+          outerClass: document.querySelector('.lg-outer')?.className,
+          windowKeyHandlers: window.jQuery?._data(window, 'events')?.keyup?.map(h => ({ namespace: h.namespace, handler: String(h.handler).slice(0, 1500) })),
+          settings: window.jQuery ? Array.from(document.querySelectorAll('li[data-src]')).slice(0, 1).map(el => { const g = window.jQuery(el.parentElement).data('lightGallery'); return { escKey: g?.s?.escKey, closable: g?.s?.closable, lgBusy: g?.lgBusy, thumbOpen: document.querySelector('.lg-outer')?.classList.contains('lg-thumb-open') }; }) : [],
+          bodyClass: document.body.className,
+          gallery: window.jQuery ? Array.from(document.querySelectorAll('li[data-src]')).slice(0, 1).map(el => ({
+            parentDataKeys: Object.keys(window.jQuery(el.parentElement).data() || {})
+          })) : []
+        }))));
+        throw error;
+      }
       albums++;
       console.log('Lightbox verified: ' + path.basename(file));
     }

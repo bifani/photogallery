@@ -12,6 +12,7 @@ on:
       - 'Makefile'
       - '.python-version'
       - 'scripts/**'
+      - 'tests/browser/**'
       - '.github/workflows/gallery.yml'
       - '.github/workflows/build.yml'
   workflow_dispatch:

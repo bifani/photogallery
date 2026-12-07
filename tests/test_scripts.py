@@ -44,8 +44,8 @@ def test_disable_download_preserves_preview(tmp_path):
     prefix = "https:/raw.githubusercontent.com/"
     url = prefix + "bifani/photogallery/master/gallery/photo.jpg"
     page.write_text(
-        f'<li data-src="media/large/photo.jpg" data-download-url="{url}">'
-        f'<a href="{url}"><img src="media/thumbs/photo.jpg"></a></li>'
+        f'<html><body><li data-src="media/large/photo.jpg" data-download-url="{url}">'
+        f'<a href="{url}"><img src="media/thumbs/photo.jpg"></a></li></body></html>'
     )
     run_script("normalize-links.py", cwd=tmp_path)
     html = page.read_text()
@@ -53,6 +53,9 @@ def test_disable_download_preserves_preview(tmp_path):
     assert 'data-src="media/large/photo.jpg"' in html
     assert 'src="media/thumbs/photo.jpg"' in html
     assert "raw.githubusercontent.com" not in html
+    assert html.count('id="gallery-escape-support"') == 1
+    assert "close.click()" in html
+    assert html.index('id="gallery-escape-support"') < html.index("</body>")
 
 
 def test_size_report(tmp_path):

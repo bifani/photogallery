@@ -34,4 +34,4 @@ validate-public:
 .PHONY: test-browser
 
 test-browser:
-	node scripts/test-lightbox.cjs
+	node tests/browser/test-lightbox.cjs
