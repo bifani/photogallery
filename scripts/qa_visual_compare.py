@@ -18,9 +18,7 @@ def main():
     added = sorted(candidate.keys() - baseline.keys())
     removed = sorted(baseline.keys() - candidate.keys())
     changed = sorted(
-        name
-        for name in baseline.keys() & candidate.keys()
-        if baseline[name] != candidate[name]
+        name for name in baseline.keys() & candidate.keys() if baseline[name] != candidate[name]
     )
     print(json.dumps({"added": added, "removed": removed, "changed": changed}, indent=2))
     return int(bool(added or removed or changed) and args.strict)
