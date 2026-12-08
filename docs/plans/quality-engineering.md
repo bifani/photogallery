@@ -57,3 +57,5 @@ Keep composite backlog items unchecked until every acceptance criterion is verif
 Branch migration (2026-12-07): the default branch is now `main`. Operational references to `master` in this plan refer to `main` going forward; historical evidence retains its original branch name. Cross-browser PR #56 (run 47892320869) passed PR CI and was merged; scheduled/manual coverage and post-merge deployment verification remain outstanding.
 
 2026-12-08: PR #59 merged at b3121a1b; PR quality 48004133614, security 48004133604 (zero known vulnerabilities in audit logs), build 48004133685 succeeded. Post-merge quality 48005802315 and deployment 48005802389 succeeded. Live endpoint verification remains outstanding. Workflow security baseline introduced in a dedicated PR, matching Portfolio #54; findings, container scanning, pinning and severity policy remain open.
+
+2026-12-08: workflow security PR #62 merged at 29ba26ee; zizmor run 48007128510 and post-merge quality 48008570193 succeeded. Deployment and finding triage remain outstanding. Container scanning baseline proposed for the digest-pinned Thumbsup image from build.yml, matching Portfolio #55 reporting.
