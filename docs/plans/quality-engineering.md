@@ -59,3 +59,5 @@ Branch migration (2026-12-07): the default branch is now `main`. Operational ref
 2026-12-08: PR #59 merged at b3121a1b; PR quality 48004133614, security 48004133604 (zero known vulnerabilities in audit logs), build 48004133685 succeeded. Post-merge quality 48005802315 and deployment 48005802389 succeeded. Live endpoint verification remains outstanding. Workflow security baseline introduced in a dedicated PR, matching Portfolio #54; findings, container scanning, pinning and severity policy remain open.
 
 2026-12-08: workflow security PR #62 merged at 29ba26ee; zizmor run 48007128510 and post-merge quality 48008570193 succeeded. Deployment and finding triage remain outstanding. Container scanning baseline proposed for the digest-pinned Thumbsup image from build.yml, matching Portfolio #55 reporting.
+
+2026-12-08: container audit PR #63 merged at c3c68e1b; Trivy run 48011894760 and post-merge quality 48013421054 succeeded. Deployment and finding triage remain outstanding. Actionlint baseline proposed matching Portfolio #56 (validated run 48013693377); lint errors are blocking.
