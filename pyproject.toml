@@ -8,4 +8,4 @@ dependencies = []
 package = false
 
 [dependency-groups]
-dev = ["pytest==9.0.3"]
+dev = ["pytest==9.2.0"]
