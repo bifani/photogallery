@@ -64,6 +64,7 @@ jobs:
           du -h --max-depth=2 build_output | sort -hr | head -n 40
           uv run --locked python scripts/report-size.py
       - name: Test incremental media changes
+        if: inputs.extended_browsers || github.event_name == 'pull_request'
         run: |
           set -eu
           tmp="$(mktemp -d)"
