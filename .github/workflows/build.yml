@@ -103,6 +103,12 @@ jobs:
         run: make stage-public
       - name: Validate public site links
         run: make validate-public
+      - name: Restore Playwright browser cache
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-ubuntu-24.04-1.56.1-${{ inputs.extended_browsers }}
       - name: Test lightbox in Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/lightbox" --no-audit --no-fund playwright@1.56.1
