@@ -16,6 +16,7 @@ Approved 2026-12-08. Supersedes the previous enterprise-style roadmap. Preserve 
 - In the latest inspected gallery workflow run, Thumbsup took 144 seconds, the incremental fixture 2 seconds and Chromium lightbox smoke 95 seconds. These timings identify likely cost centers, not guaranteed savings.
 - The scheduled 1 January publish workflow calls the regular build, but the build excluded scheduled events from uploading the Pages artifact required by its deploy job. Permit this artifact for the regular scheduled publish, while retaining the existing exclusion for pull requests and extended audits.
 - The seven workflows, seven Python scripts, four test files, Makefile, lockfile and README were inventoried. Local lockfile validation and all 3 Python tests passed. A full Docker/Thumbsup build was not run locally.
+- Build, PR validation, dependency quality, security/media audit, extended browser QA, benchmark and deployment have distinct entry points. Their responsibilities overlap only where an explicit build is shared; no workflow consolidation beyond PR #69 has been applied yet.
 
 ## Simplification
 
@@ -24,6 +25,7 @@ Approved 2026-12-08. Supersedes the previous enterprise-style roadmap. Preserve 
 - [x] Cache Playwright browser binaries and measure the remaining fixture cost.
 - [x] Keep the incremental media fixture in PR/extended builds while avoiding a redundant run in deployment builds (PR #69).
 - [x] Allow the scheduled annual publishing workflow to upload its Pages artifact; keep pull requests and extended audit builds from publishing.
+- [ ] Reduce principal workflow entry points toward CI, deployment and audit without combining unrelated schedules or adding conditional orchestration.
 - [ ] Confirm Playwright cache effectiveness with a warm-cache run and remeasure ordinary PR and deployment durations.
 - [ ] Remove scripts, dependencies or validation only after repository-wide reference checks; preserve original media, source-hash invalidation and public output validation.
 - [ ] Verify the scheduled/manual audit, CI and a live deployment after the workflow change.
