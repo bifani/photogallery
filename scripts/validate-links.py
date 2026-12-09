@@ -1,12 +1,14 @@
 """Validate local HTML links and generated media references."""
 
+import re
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
-import sys
 
 BASE = "https://bifani.github.io/photogallery/"
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "public_site").resolve()
+CSS_URL = re.compile(r"""url\(\s*(?:'([^']*)'|"([^"]*)"|([^)]*))\s*\)""", re.I)
 
 
 class References(HTMLParser):
@@ -19,6 +21,12 @@ class References(HTMLParser):
         for key in ("href", "src", "data-src"):
             if values.get(key):
                 self.urls.append(values[key])
+        style = values.get("style", "")
+        if "background-image" in style.lower():
+            for match in CSS_URL.finditer(style):
+                self.urls.append(
+                    next(value for value in match.groups() if value is not None)
+                )
         if tag == "meta" and values.get("property") in ("og:image", "og:url"):
             if values.get("content"):
                 self.urls.append(values["content"])

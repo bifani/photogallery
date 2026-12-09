@@ -64,3 +64,27 @@ def test_size_report(tmp_path):
     (tmp_path / "gallery" / "photo.jpg").write_bytes(b"photo")
     result = run_script("report-size.py", cwd=tmp_path)
     assert "gallery .jpg: 1 files" in result.stdout
+
+
+def test_validate_background_image_links(tmp_path):
+    public = tmp_path / "public_site"
+    cover = public / "media" / "small" / "Album Name" / "cover.jpg"
+    cover.parent.mkdir(parents=True)
+    cover.write_bytes(b"cover")
+    (public / "index.html").write_text(
+        "<a style=\"background-image: url('media/small/Album%20Name/cover.jpg')\">"
+        "Album</a>"
+    )
+
+    valid = run_script("validate-links.py", public, cwd=tmp_path)
+    assert "Checked 1 local references across 1 pages" in valid.stdout
+
+    cover.unlink()
+    invalid = subprocess.run(
+        [sys.executable, str(SCRIPTS / "validate-links.py"), str(public)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
+    assert invalid.returncode != 0
+    assert "Broken reference: index.html:" in invalid.stdout
