@@ -66,7 +66,10 @@ Use dedicated branches and pull requests for all changes. Review CI results befo
 Run the **Extended browser QA** workflow manually from GitHub Actions or with
 `gh workflow run extended-browser.yml --ref main`. It exercises Firefox and
 WebKit, accessibility, visual comparison and Lighthouse; it does not publish
-to Pages. The monthly **Gallery audit** workflow also supports manual runs.
+to Pages. The extended audit requires the reviewed visual reference manifest in
+`docs/visual-baseline.json`; if the reference is missing, the audit fails rather
+than reporting a successful comparison. The monthly **Gallery audit** workflow
+also supports manual runs.
 
 CI caches Thumbsup derivatives by configuration and source-media hashes. On a
 cache miss, the recorded source hashes invalidate derivatives for changed and

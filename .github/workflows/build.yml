@@ -172,11 +172,11 @@ jobs:
       - name: Compare visual manifest with validated reference
         if: inputs.extended_browsers
         run: |
-          if test -f docs/visual-baseline.json; then
-            uv run --locked python -m scripts.qa_visual_compare docs/visual-baseline.json visual-reports/manifest.json
-          else
-            echo "No reviewed reference manifest committed yet" >> "$GITHUB_STEP_SUMMARY"
+          if ! test -s docs/visual-baseline.json; then
+            echo "Missing reviewed visual baseline manifest: docs/visual-baseline.json" >&2
+            exit 1
           fi
+          uv run --locked python -m scripts.qa_visual_compare docs/visual-baseline.json visual-reports/manifest.json
       - name: Run Lighthouse baseline
         if: inputs.extended_browsers
         run: |
