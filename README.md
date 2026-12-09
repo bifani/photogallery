@@ -68,6 +68,10 @@ Run the **Extended browser QA** workflow manually from GitHub Actions or with
 WebKit, accessibility, visual comparison and Lighthouse; it does not publish
 to Pages. The monthly **Gallery audit** workflow also supports manual runs.
 
+The homepage preloads its first album cover and omits LightGallery and Video.js
+assets, which are only needed on album pages. Album pages retain the interactive
+viewer and its required assets.
+
 CI caches Thumbsup derivatives by configuration and source-media hashes. On a
 cache miss, the recorded source hashes invalidate derivatives for changed and
 removed photos before rebuilding. The internal hash manifest is excluded from

@@ -44,7 +44,9 @@ def test_disable_download_preserves_preview(tmp_path):
     prefix = "https:/raw.githubusercontent.com/"
     url = prefix + "bifani/photogallery/main/gallery/photo.jpg"
     page.write_text(
-        f'<html><body><li data-src="media/large/photo.jpg" data-download-url="{url}">'
+        f'<html><head></head><body><a style="background-image: '
+        f"url('media/small/Album/cover.jpg')\"></a>"
+        f'<li data-src="media/large/photo.jpg" data-download-url="{url}">'
         f'<a href="{url}"><img src="media/thumbs/photo.jpg"></a></li></body></html>'
     )
     run_script("normalize-links.py", cwd=tmp_path)
@@ -53,9 +55,63 @@ def test_disable_download_preserves_preview(tmp_path):
     assert 'data-src="media/large/photo.jpg"' in html
     assert 'src="media/thumbs/photo.jpg"' in html
     assert "raw.githubusercontent.com" not in html
-    assert html.count('id="gallery-escape-support"') == 1
-    assert "close.click()" in html
-    assert html.index('id="gallery-escape-support"') < html.index("</body>")
+    assert 'id="gallery-escape-support"' not in html
+    assert 'id="gallery-home-cover-preload"' in html
+    assert 'href="media/small/Album/cover.jpg"' in html
+
+
+def test_homepage_skips_album_assets_but_album_pages_keep_them(tmp_path):
+    (tmp_path / "gallery").mkdir()
+    output = tmp_path / "build_output"
+    output.mkdir()
+    styles = (
+        '<link rel="stylesheet" href="public/lightgallery/css/lightgallery.css">'
+        '<link rel="stylesheet" href="public/videojs/video-js.min.css">'
+        '<link rel="stylesheet" href="public/lightgallery/css/lg-exif.min.css">'
+        '<link rel="stylesheet" href="public/core.css">'
+        '<link rel="stylesheet" href="public/theme.css">'
+    )
+    scripts = (
+        '<script src="public/jquery.min.js"></script>'
+        '<script src="public/videojs/video.min.js"></script>'
+        '<script src="public/lightgallery/js/lightgallery.js"></script>'
+        '<script src="public/lightgallery/js/lg-video.js"></script>'
+        '<script>$(document).ready(function() { $("#media").lightGallery({'
+        "videojs: true"
+        "}); });</script>"
+        '<script id="gallery-escape-support">document.addEventListener("keydown", '
+        "function () {});</script>"
+    )
+    home = output / "index.html"
+    home.write_text(
+        f"<html><head>{styles}</head><body>"
+        '<a href="Album.html" style="background-image: '
+        "url('media/small/Album/cover.jpg')\"></a>"
+        f"{scripts}</body></html>"
+    )
+    album = output / "Album.html"
+    album.write_text(
+        f'<html><head>{styles}</head><body><ul id="media"></ul>{scripts}</body></html>'
+    )
+
+    run_script("normalize-links.py", cwd=tmp_path)
+    home_html = home.read_text()
+    album_html = album.read_text()
+
+    assert "public/jquery.min.js" not in home_html
+    assert "public/lightgallery/" not in home_html
+    assert "public/videojs/" not in home_html
+    assert "public/core.css" in home_html
+    assert "public/theme.css" in home_html
+    assert home_html.count('id="gallery-home-cover-preload"') == 1
+    assert 'href="media/small/Album/cover.jpg"' in home_html
+    assert 'id="gallery-escape-support"' not in home_html
+
+    assert 'src="public/jquery.min.js"' in album_html
+    assert 'src="public/lightgallery/js/lightgallery.js"' in album_html
+    assert 'src="public/videojs/video.min.js"' in album_html
+    assert 'href="public/lightgallery/css/lightgallery.css"' in album_html
+    assert 'id="gallery-escape-support"' in album_html
 
 
 def test_size_report(tmp_path):
