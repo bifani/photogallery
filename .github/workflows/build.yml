@@ -205,7 +205,7 @@ jobs:
           path: lighthouse_reports/
           retention-days: 14
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request' && github.event_name != 'schedule' && !inputs.extended_browsers && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && !inputs.extended_browsers && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: public_site
