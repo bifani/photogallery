@@ -15,12 +15,24 @@ const path = require('node:path');
     context = page;
     const home = await page.goto(base);
     assert.ok(home && home.ok(), 'Homepage must load');
+    assert.equal(await page.locator('script[src^="public/"]').count(), 0,
+      'Homepage should not load gallery interaction scripts');
+    assert.equal(await page.locator(
+      'link[rel="stylesheet"][href^="public/lightgallery/"], ' +
+      'link[rel="stylesheet"][href^="public/videojs/"]'
+    ).count(), 0, 'Homepage should not load album-only stylesheets');
+    assert.equal(await page.locator('#gallery-home-cover-preload').count(), 1,
+      'Homepage should preload its first album cover');
     const files = fs.readdirSync('public_site').filter(name => name.endsWith('.html')).sort();
     assert.ok(files.includes('All-Around.html'), 'Expected reference album');
     let albums = 0;
     for (const file of files) {
       const response = await page.goto(base + encodeURIComponent(file));
       assert.ok(response && response.ok(), file);
+      if (file === 'All-Around.html') {
+        assert.equal(await page.locator('script[src="public/lightgallery/js/lightgallery.js"]').count(), 1,
+          'Album pages must retain LightGallery');
+      }
       const thumbnail = page.locator('li[data-src] a:has(img)').first();
       if (!(await thumbnail.count())) {
         console.log('Non-photo page: ' + file);
