@@ -15,21 +15,28 @@ A personal static photography and video gallery, generated with [Thumbsup](https
 
 ## Local build
 
-Install Docker and jq, then run from the repository root:
+Install Docker, jq, uv and Python 3.12. From the repository root, install the
+locked tooling and generate the build-specific footer:
 
 ```sh
+uv sync --locked
 jq --arg year "$(date -u +%Y)" '.footer = ("© Simone Bifani " + $year)' config.json > config.build.json
 docker run --rm -v "$(pwd):/work" thumbsupgallery/thumbsup@sha256:28515408d131016dcd3936c92e32721cc19ab5e883543fa35f078632778237ce /bin/sh -c "cd /work && thumbsup --config config.build.json"
 ```
 
-Restore ownership of generated files on Linux if necessary, then disable original-photo download links:
+Thumbsup writes to `build_output/`. Restore ownership of those generated files
+on Linux if necessary, then prepare and validate the public output:
 
 ```sh
 sudo chown -R "$(id -u):$(id -g)" build_output
 uv run --locked python scripts/normalize-links.py
+uv run --locked python scripts/add-metadata.py
+make stage-public
+make validate-public
 ```
 
-Open the generated `build_output/index.html` or serve the output with a local static HTTP server.
+Serve the validated site with `uv run --locked python -m http.server 8000 --directory public_site`.
+Remove the temporary `config.build.json` when finished.
 
 ## Development checks
 
@@ -53,6 +60,18 @@ Review and stage any automatic fixes before committing.
 GitHub Actions builds and validates pull requests. Pushes to `main` affecting gallery media, configuration, CSS or the publishing workflow build and publish the site using the official GitHub Pages artifact deployment actions. Manual dispatch and an annual January 1 rebuild are also supported. The Pages source must be set to GitHub Actions in repository settings.
 
 Use dedicated branches and pull requests for all changes. Review CI results before merging.
+
+## Extended audits and caching
+
+Run the **Extended browser QA** workflow manually from GitHub Actions or with
+`gh workflow run extended-browser.yml --ref main`. It exercises Firefox and
+WebKit, accessibility, visual comparison and Lighthouse; it does not publish
+to Pages. The monthly **Gallery audit** workflow also supports manual runs.
+
+CI caches Thumbsup derivatives by configuration and source-media hashes. On a
+cache miss, the recorded source hashes invalidate derivatives for changed and
+removed photos before rebuilding. The internal hash manifest is excluded from
+the public site.
 
 ## Media
 
