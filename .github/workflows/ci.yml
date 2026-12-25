@@ -14,5 +14,3 @@ concurrency:
 jobs:
   build:
     uses: ./.github/workflows/build.yml
-    with:
-      extended_browsers: true
