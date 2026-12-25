@@ -1,11 +1,7 @@
 name: Gallery audit
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: '43 4 1 * *'
   pull_request:
-    paths:
-      - '.github/workflows/audit.yml'
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -33,7 +29,6 @@ jobs:
           docker image inspect --format '{{json .RepoDigests}}' thumbsupgallery/thumbsup
 
   dependencies:
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -57,7 +52,6 @@ jobs:
           retention-days: 14
 
   workflow-security:
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -87,7 +81,6 @@ jobs:
           retention-days: 14
 
   container-security:
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
