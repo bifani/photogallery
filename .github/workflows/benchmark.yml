@@ -1,7 +1,6 @@
 name: Incremental gallery benchmark
 
 on:
-  workflow_dispatch:
   pull_request:
     paths:
       - '.github/workflows/benchmark.yml'
