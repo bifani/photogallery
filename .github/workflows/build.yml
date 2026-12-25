@@ -107,6 +107,7 @@ jobs:
       - name: Validate public site links
         run: make validate-public
       - name: Restore Playwright browser cache
+        if: github.event_name == 'pull_request'
         id: playwright-cache
         uses: actions/cache@v6
         with:
