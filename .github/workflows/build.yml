@@ -24,6 +24,11 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: Validate Python lockfile
         run: uv sync --locked
+      - name: Run Python quality checks on pull requests
+        if: github.event_name == 'pull_request'
+        run: |
+          make lint
+          make test
       - name: Restore gallery build cache
         id: gallery-cache
         uses: actions/cache@v6
