@@ -10,6 +10,8 @@ A personal static photography and video gallery, generated with [Thumbsup](https
 - `config.json`: Thumbsup configuration.
 - `custom.css`: optional theme customizations.
 - `build_output/`: generated site (not source content).
+- `plans/archive/`: dated historical engineering plans and status snapshots.
+- `qa/`: reviewed visual reference manifest and QA support files.
 - `.github/workflows/gallery.yml`: build, validation and deployment.
 - `.github/copilot-instructions.md`: repository-wide development guidelines.
 
@@ -61,15 +63,17 @@ GitHub Actions builds and validates pull requests. Pushes to `main` affecting ga
 
 Use dedicated branches and pull requests for all changes. Review CI results before merging.
 
-## Extended audits and caching
+## Audits and caching
 
-Run the **Extended browser QA** workflow manually from GitHub Actions or with
-`gh workflow run extended-browser.yml --ref main`. It exercises Firefox and
-WebKit, accessibility, visual comparison and Lighthouse; it does not publish
-to Pages. The extended audit requires the reviewed visual reference manifest in
-`docs/visual-baseline.json`; if the reference is missing, the audit fails rather
-than reporting a successful comparison. The monthly **Gallery audit** workflow
-also supports manual runs.
+The current **Gallery audit** workflow runs on qualifying pull requests and
+checks repository and media metadata, locked dependencies, GitHub Actions
+workflows and the CI container image. No separately dispatched extended-browser
+workflow is currently defined.
+
+The reviewed visual reference manifest is stored in `qa/visual-baseline.json`.
+A visual capture helper exists at `tests/browser/test-visual.cjs`, but the
+current `make test-browser` target runs only the lightbox test; visual capture
+and manifest comparison are not part of the routine workflow.
 
 The homepage preloads its first album cover and omits LightGallery and Video.js
 assets, which are only needed on album pages. Album pages retain the interactive

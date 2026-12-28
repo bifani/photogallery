@@ -10,7 +10,7 @@
 
 ## Git and pull requests
 
-- Start every change from the up-to-date default branch (currently `master`) on a dedicated, descriptive branch.
+- Start every change from the up-to-date default branch (`main`) on a dedicated, descriptive branch.
 - Never commit or push directly to the default branch or manually modify the generated publishing branch.
 - Use one focused branch and pull request per logical change; avoid unrelated refactoring.
 - Make small, atomic commits with descriptive Conventional Commit messages.
@@ -46,5 +46,7 @@
 ## Documentation
 
 - Write repository documentation, code comments, commit messages, and pull request descriptions in English.
+- Keep current plans under `plans/`, dated historical plans under `plans/archive/`,
+  and QA references under `qa/`. Date and label status snapshots clearly.
 - Keep the README aligned with actual configuration and deployment procedures.
 - Document changes to build, publishing, media handling, or configuration alongside their implementation.
